@@ -28,7 +28,8 @@ export const APP_ENV = {
   STAFF_PASSCODE: { required: false, check: nonEmpty }, // unset = /host locked
   SMS_WEBHOOK_SECRET: { required: false, check: nonEmpty }, // unset = webhook 503
   CRON_SECRET: { required: false, check: nonEmpty }, // unset = sweep 503
-  DEMO_ACCESS_PASSWORD: { required: false, check: nonEmpty }, // unset = no demo gate
+  DEMO_ACCESS_PASSWORD: { required: false, check: nonEmpty }, // unset = no demo gate, except on Vercel production (503)
+  VERCEL_ENV: { required: false, check: oneOf('development', 'preview', 'production') }, // set by Vercel
 } as const satisfies Record<string, { required: boolean; check: Check }>;
 
 /** Read only by tooling (tests, e2e, the demo seed), never by the running app. Listed in .env.example too. */
