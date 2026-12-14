@@ -6,7 +6,9 @@
 // table degrades the thing the deployment exists to show.
 //
 // Unset = no gate. That is what local development and CI run with, so the
-// e2e suite never sees it.
+// e2e suite never sees it. Unset on a Vercel production deployment is a
+// misconfiguration, not a choice, so it fails closed (audit SEC-04): every
+// non-exempt route answers 503 until the password is set.
 //
 // ponytail: one password for everyone, no per-viewer identity. Upgrade is
 // real accounts, and only if this ever holds data that matters.
@@ -35,9 +37,12 @@ export function demoChallenge(
   pathname: string,
   authorization: string | null,
   password: string | undefined,
+  production = false,
 ): { status: number; headers: Record<string, string> } | null {
-  if (!password) return null;
   if (EXEMPT.includes(pathname)) return null;
+  if (!password) {
+    return production ? { status: 503, headers: { 'Cache-Control': 'no-store' } } : null;
+  }
 
   const [scheme, encoded] = (authorization ?? '').split(' ');
   if (scheme?.toLowerCase() === 'basic' && encoded) {
