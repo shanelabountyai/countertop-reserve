@@ -3,7 +3,7 @@
 // 1. The demo gate (V-014): one shared password over the WHOLE site when
 //    DEMO_ACCESS_PASSWORD is set, so a public demo URL cannot be filled with
 //    junk reservations. Unset locally and in CI, so it is invisible to the
-//    suite.
+//    suite; unset on Vercel production, every route but the exempt ones is 503.
 // 2. The staff boundary (V-010, Countertop's C-037 shape): every host write is
 //    a server action rendered on a /host page, and a server action POSTs to
 //    the path it was rendered on — so matching the route matches the writes
@@ -28,6 +28,7 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
     pathname,
     request.headers.get('authorization'),
     process.env.DEMO_ACCESS_PASSWORD,
+    process.env.VERCEL_ENV === 'production',
   );
   if (challenge) {
     return new NextResponse('Demo access required.', {
