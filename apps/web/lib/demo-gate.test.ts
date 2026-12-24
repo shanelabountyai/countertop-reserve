@@ -12,6 +12,14 @@ describe('demoChallenge', () => {
     expect(demoChallenge('/host', null, '')).toBeNull();
   });
 
+  it('fails closed in production when no password is set (SEC-04)', () => {
+    expect(demoChallenge('/book', null, undefined, true)?.status).toBe(503);
+    expect(demoChallenge('/host', basic('demo', ''), '', true)?.status).toBe(503);
+    // The exempt routes carry their own authentication and stay reachable.
+    expect(demoChallenge('/api/sms/inbound', null, undefined, true)).toBeNull();
+    expect(demoChallenge('/api/cron/sweep', null, undefined, true)).toBeNull();
+  });
+
   it('challenges an unauthenticated request once a password is set', () => {
     const challenge = demoChallenge('/book', null, PASSWORD);
     expect(challenge?.status).toBe(401);
